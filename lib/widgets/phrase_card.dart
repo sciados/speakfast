@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/phrase_data.dart';
 import '../models/phrase.dart';
 import '../services/tts_service.dart';
+import 'phrase_practice_breakdown.dart';
 
 class PhraseCard extends StatefulWidget {
   final Phrase phrase;
@@ -15,6 +16,7 @@ class PhraseCard extends StatefulWidget {
 
 class _PhraseCardState extends State<PhraseCard> {
   final Map<String, dynamic> _selections = {};
+  bool _practiceOpen = false;
 
   @override
   void initState() {
@@ -93,11 +95,24 @@ class _PhraseCardState extends State<PhraseCard> {
               const Divider(height: 20),
               ...phrase.blanks.map(_buildBlankEditor),
             ],
+            if (_wordCount(spanishText) > 1) ...[
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () => setState(() => _practiceOpen = !_practiceOpen),
+                  icon: Icon(_practiceOpen ? Icons.expand_less : Icons.school_outlined),
+                  label: Text(_practiceOpen ? 'Hide practice' : 'Practice step by step'),
+                ),
+              ),
+              if (_practiceOpen) PhrasePracticeBreakdown(spanishText: spanishText),
+            ],
           ],
         ),
       ),
     );
   }
+
+  int _wordCount(String text) => text.trim().split(RegExp(r'\s+')).length;
 
   Widget _buildBlankEditor(PhraseBlank blank) {
     switch (blank.type) {

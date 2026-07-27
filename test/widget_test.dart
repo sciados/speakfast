@@ -116,4 +116,35 @@ void main() {
     await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();
   });
+
+  testWidgets('Step-by-step practice breaks a phrase into words', (WidgetTester tester) async {
+    await useTallSurface(tester);
+    await tester.pumpWidget(const SpeakFastApp());
+
+    await tester.tap(find.text('Basics & Politeness'));
+    await tester.pumpAndSettle();
+
+    // "Thank you"/"Gracias" and "Excuse me"/"Perdone" are single Spanish
+    // words, so only "Please"/"Por favor" (two words) shows the button.
+    expect(find.text('Practice step by step'), findsOneWidget);
+    await tester.tap(find.text('Practice step by step'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Step 1 of 2 — say this, then tap Next'), findsOneWidget);
+    expect(find.text('Por'), findsOneWidget);
+
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Step 2 of 2 — say this, then tap Next'), findsOneWidget);
+    // Both the card's main translation and the practice step now read
+    // "Por favor" in full.
+    expect(find.text('Por favor'), findsNWidgets(2));
+
+    await tester.tap(find.text('Back'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Step 1 of 2 — say this, then tap Next'), findsOneWidget);
+    expect(find.text('Por'), findsOneWidget);
+  });
 }

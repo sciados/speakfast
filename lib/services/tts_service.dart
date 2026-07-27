@@ -12,10 +12,16 @@ class TtsService {
 
   final FlutterTts _tts = FlutterTts();
 
-  Future<void> speakSpanish(String text) async {
+  /// Beginner-practice pace, used regardless of the user's general speed
+  /// setting so step-by-step practice is always slow enough to follow.
+  static const double practiceRate = 0.3;
+
+  /// Speaks [text] in Spanish. Pass [rateOverride] to force a specific
+  /// speed (e.g. [practiceRate]) instead of the user's general setting.
+  Future<void> speakSpanish(String text, {double? rateOverride}) async {
     final settings = SettingsService.instance;
     await _tts.setLanguage(settings.accent.ttsLocale);
-    await _tts.setSpeechRate(settings.speechRate);
+    await _tts.setSpeechRate(rateOverride ?? settings.speechRate);
     await _tts.setPitch(1.0);
     await _tts.setVolume(1.0);
     await _tts.stop();
