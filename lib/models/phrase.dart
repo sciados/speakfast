@@ -10,13 +10,16 @@ class BlankOption {
   const BlankOption({required this.english, required this.spanish});
 }
 
-enum BlankInputType { choice, freeText }
+enum BlankInputType { choice, freeText, choiceOrFreeText }
 
 /// A single fill-in-the-blank slot inside a [Phrase] template.
 ///
 /// [key] must match a `{key}` token in both the English and Spanish
 /// templates. For [BlankInputType.choice], [optionListId] selects which
-/// list in [blankOptionLists] supplies the choices.
+/// list in [blankOptionLists] supplies the choices. [BlankInputType.choiceOrFreeText]
+/// offers both the quick-pick chips AND a text field, for blanks like a
+/// ticket destination where the option list can't cover every place name
+/// (e.g. a specific city).
 class PhraseBlank {
   final String key;
   final BlankInputType type;
@@ -30,6 +33,12 @@ class PhraseBlank {
   const PhraseBlank.freeText({required this.key, required this.freeTextHint})
     : type = BlankInputType.freeText,
       optionListId = '';
+
+  const PhraseBlank.choiceOrFreeText({
+    required this.key,
+    required this.optionListId,
+    required this.freeTextHint,
+  }) : type = BlankInputType.choiceOrFreeText;
 }
 
 class Phrase {
@@ -50,19 +59,20 @@ class Phrase {
   bool get hasBlanks => blanks.isNotEmpty;
 
   /// Renders the English or Spanish template with the given blank
-  /// selections. Values are [BlankOption] for choice blanks or [String]
-  /// for free-text blanks; an unfilled blank renders as an ellipsis.
+  /// selections. A selection is a [BlankOption] (from the quick-pick chips)
+  /// or a [String] (free text); which one is stored is inferred from its
+  /// runtime type, so this works the same for all three [BlankInputType]s.
+  /// An unfilled blank renders as an ellipsis.
   String render(Map<String, dynamic> selections, {required bool spanish}) {
     var result = spanish ? this.spanish : english;
     for (final blank in blanks) {
       final selection = selections[blank.key];
       String value;
-      if (blank.type == BlankInputType.freeText) {
+      if (selection is BlankOption) {
+        value = spanish ? selection.spanish : selection.english;
+      } else {
         final text = (selection as String?)?.trim();
         value = (text == null || text.isEmpty) ? '…' : text;
-      } else {
-        final option = selection as BlankOption?;
-        value = option == null ? '…' : (spanish ? option.spanish : option.english);
       }
       result = result.replaceAll('{${blank.key}}', value);
     }

@@ -1,6 +1,6 @@
-import 'dart:ui';
-
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:speakfast/main.dart';
 
@@ -82,5 +82,38 @@ void main() {
 
     expect(find.text('seven'), findsOneWidget);
     expect(find.text('siete'), findsOneWidget);
+  });
+
+  testWidgets('Ticket phrases allow typing a custom destination', (WidgetTester tester) async {
+    await useTallSurface(tester);
+    await tester.pumpWidget(const SpeakFastApp());
+
+    await tester.tap(find.text('Getting Around'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).first, 'Barcelona');
+    await tester.pump();
+
+    expect(find.text('Can I have a ticket to Barcelona?'), findsOneWidget);
+    expect(find.text('¿Me puede dar un billete a Barcelona?'), findsOneWidget);
+  });
+
+  testWidgets('Settings screen opens and updates preferences', (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await useTallSurface(tester);
+    await tester.pumpWidget(const SpeakFastApp());
+
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Playback'), findsOneWidget);
+    expect(find.text('Appearance'), findsOneWidget);
+    expect(find.text('About'), findsOneWidget);
+
+    await tester.tap(find.text('Latin America'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Dark'));
+    await tester.pumpAndSettle();
   });
 }

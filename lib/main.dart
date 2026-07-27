@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
 import 'screens/category_list_screen.dart';
+import 'services/settings_service.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await SettingsService.instance.load();
   runApp(const SpeakFastApp());
 }
 
@@ -11,13 +14,26 @@ class SpeakFastApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'SpeakFast',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2A9D8F)),
-        useMaterial3: true,
-      ),
-      home: const CategoryListScreen(),
+    return AnimatedBuilder(
+      animation: SettingsService.instance,
+      builder: (context, _) {
+        return MaterialApp(
+          title: 'SpeakFast',
+          theme: ThemeData(
+            colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2A9D8F)),
+            useMaterial3: true,
+          ),
+          darkTheme: ThemeData(
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: const Color(0xFF2A9D8F),
+              brightness: Brightness.dark,
+            ),
+            useMaterial3: true,
+          ),
+          themeMode: SettingsService.instance.themeMode,
+          home: const CategoryListScreen(),
+        );
+      },
     );
   }
 }

@@ -262,13 +262,25 @@ final List<PhraseCategory> phraseCategories = [
         id: 'ticket_to',
         english: 'Can I have a ticket to {place}?',
         spanish: '¿Me puede dar un billete a {place}?',
-        blanks: [PhraseBlank.choice(key: 'place', optionListId: 'place')],
+        blanks: [
+          PhraseBlank.choiceOrFreeText(
+            key: 'place',
+            optionListId: 'place',
+            freeTextHint: 'Or type a destination, e.g. Barcelona',
+          ),
+        ],
       ),
       const Phrase(
         id: 'ticket_cost',
         english: 'How much for a ticket to {place}?',
         spanish: '¿Cuánto cuesta un billete a {place}?',
-        blanks: [PhraseBlank.choice(key: 'place', optionListId: 'place')],
+        blanks: [
+          PhraseBlank.choiceOrFreeText(
+            key: 'place',
+            optionListId: 'place',
+            freeTextHint: 'Or type a destination, e.g. Barcelona',
+          ),
+        ],
       ),
       const Phrase(
         id: 'where_get_transport',
@@ -276,7 +288,11 @@ final List<PhraseCategory> phraseCategories = [
         spanish: '¿Dónde puedo coger {transport} a {place}?',
         blanks: [
           PhraseBlank.choice(key: 'transport', optionListId: 'transport'),
-          PhraseBlank.choice(key: 'place', optionListId: 'place'),
+          PhraseBlank.choiceOrFreeText(
+            key: 'place',
+            optionListId: 'place',
+            freeTextHint: 'Or type a destination, e.g. Barcelona',
+          ),
         ],
       ),
       const Phrase(

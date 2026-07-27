@@ -38,6 +38,9 @@ dependencies:
   # Text-to-speech for hearing correct Spanish pronunciation.
   flutter_tts: ^4.2.3
 
+  # Persisting user settings (speech rate, accent, theme) between launches.
+  shared_preferences: ^2.3.2
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

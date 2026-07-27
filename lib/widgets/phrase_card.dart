@@ -20,13 +20,13 @@ class _PhraseCardState extends State<PhraseCard> {
   void initState() {
     super.initState();
     for (final blank in widget.phrase.blanks) {
-      if (blank.type == BlankInputType.choice) {
-        final options = blankOptionLists[blank.optionListId];
-        if (options != null && options.isNotEmpty) {
-          _selections[blank.key] = options.first;
-        }
-      } else {
+      if (blank.type == BlankInputType.freeText) {
         _selections[blank.key] = '';
+        continue;
+      }
+      final options = blankOptionLists[blank.optionListId];
+      if (options != null && options.isNotEmpty) {
+        _selections[blank.key] = options.first;
       }
     }
   }
@@ -100,35 +100,51 @@ class _PhraseCardState extends State<PhraseCard> {
   }
 
   Widget _buildBlankEditor(PhraseBlank blank) {
-    if (blank.type == BlankInputType.freeText) {
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 6),
-        child: TextField(
-          decoration: InputDecoration(
-            isDense: true,
-            hintText: blank.freeTextHint,
-            border: const OutlineInputBorder(),
+    switch (blank.type) {
+      case BlankInputType.freeText:
+        return _freeTextField(blank);
+      case BlankInputType.choice:
+        return _choiceChips(blank);
+      case BlankInputType.choiceOrFreeText:
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [_choiceChips(blank, padBottom: false), const SizedBox(height: 6), _freeTextField(blank)],
           ),
-          onChanged: (value) => setState(() => _selections[blank.key] = value),
-        ),
-      );
+        );
     }
+  }
 
-    final options = blankOptionLists[blank.optionListId] ?? const [];
+  Widget _freeTextField(PhraseBlank blank) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
-      child: Wrap(
-        spacing: 6,
-        runSpacing: 6,
-        children: options.map((option) {
-          final selected = identical(_selections[blank.key], option);
-          return ChoiceChip(
-            label: Text(option.english),
-            selected: selected,
-            onSelected: (_) => setState(() => _selections[blank.key] = option),
-          );
-        }).toList(),
+      child: TextField(
+        decoration: InputDecoration(
+          isDense: true,
+          hintText: blank.freeTextHint,
+          border: const OutlineInputBorder(),
+        ),
+        onChanged: (value) => setState(() => _selections[blank.key] = value),
       ),
     );
+  }
+
+  Widget _choiceChips(PhraseBlank blank, {bool padBottom = true}) {
+    final options = blankOptionLists[blank.optionListId] ?? const [];
+    final chips = Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: options.map((option) {
+        final selected = identical(_selections[blank.key], option);
+        return ChoiceChip(
+          label: Text(option.english),
+          selected: selected,
+          onSelected: (_) => setState(() => _selections[blank.key] = option),
+        );
+      }).toList(),
+    );
+    if (!padBottom) return chips;
+    return Padding(padding: const EdgeInsets.only(bottom: 6), child: chips);
   }
 }

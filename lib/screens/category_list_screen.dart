@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/phrase_data.dart';
 import '../widgets/main_nav_bar.dart';
+import '../widgets/settings_action.dart';
 import 'category_screen.dart';
 
 class CategoryListScreen extends StatelessWidget {
@@ -11,7 +12,10 @@ class CategoryListScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('SpeakFast — Spanish for Travel')),
+      appBar: AppBar(
+        title: const Text('SpeakFast — Spanish for Travel'),
+        actions: const [SettingsAction()],
+      ),
       body: ListView.separated(
         padding: const EdgeInsets.all(12),
         itemCount: phraseCategories.length,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/vocab_data.dart';
 import '../widgets/main_nav_bar.dart';
+import '../widgets/settings_action.dart';
 import 'vocab_words_screen.dart';
 
 class VocabCategoryListScreen extends StatelessWidget {
@@ -11,7 +12,7 @@ class VocabCategoryListScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Holiday Vocabulary')),
+      appBar: AppBar(title: const Text('Holiday Vocabulary'), actions: const [SettingsAction()]),
       body: ListView.separated(
         padding: const EdgeInsets.all(12),
         itemCount: vocabCategories.length,
