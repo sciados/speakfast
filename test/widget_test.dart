@@ -147,4 +147,27 @@ void main() {
     expect(find.text('Step 1 of 2 — say this, then tap Next'), findsOneWidget);
     expect(find.text('Por'), findsOneWidget);
   });
+
+  testWidgets('Search finds matching phrases and vocabulary', (WidgetTester tester) async {
+    await useTallSurface(tester);
+    await tester.pumpWidget(const SpeakFastApp());
+
+    await tester.tap(find.byTooltip('Search'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Type an English phrase or Spanish word to search'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'coffee');
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Phrases ('), findsOneWidget);
+    expect(find.textContaining('Vocabulary ('), findsOneWidget);
+    expect(find.text('I would like a coffee'), findsOneWidget);
+    expect(find.text('el café'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'zzzznotaword');
+    await tester.pumpAndSettle();
+
+    expect(find.text('No matches found'), findsOneWidget);
+  });
 }

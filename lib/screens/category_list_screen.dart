@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/phrase_data.dart';
 import '../widgets/category_grid_tile.dart';
 import '../widgets/main_nav_bar.dart';
+import '../widgets/search_action.dart';
 import '../widgets/settings_action.dart';
 import 'category_screen.dart';
 
@@ -14,7 +15,7 @@ class CategoryListScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('SpeakFast — Spanish for Travel'),
-        actions: const [SettingsAction()],
+        actions: const [SearchAction(), SettingsAction()],
       ),
       body: GridView.builder(
         padding: const EdgeInsets.all(12),
