@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../data/phrase_data.dart';
-import '../data/vocab_data.dart';
 import '../models/phrase.dart';
 import '../models/vocab_word.dart';
 import '../services/favorites_service.dart';
+import '../services/remote_content_service.dart';
+import '../utils/effective_vocab.dart';
 import '../widgets/phrase_card.dart';
 import '../widgets/vocab_word_card.dart';
 
@@ -32,7 +33,7 @@ class FavoritesScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('⭐ Favorites')),
       body: AnimatedBuilder(
-        animation: FavoritesService.instance,
+        animation: Listenable.merge([FavoritesService.instance, RemoteContentService.instance]),
         builder: (context, _) {
           final favoriteKeys = FavoritesService.instance.keys;
 
@@ -47,7 +48,7 @@ class FavoritesScreen extends StatelessWidget {
           }
 
           final words = <_FavoriteWord>[];
-          for (final category in vocabCategories) {
+          for (final category in effectiveVocabCategories()) {
             for (final word in category.words) {
               final key = '${category.id}:${word.english}';
               if (favoriteKeys.contains(key)) {

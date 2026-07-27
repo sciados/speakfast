@@ -49,6 +49,10 @@ dependencies:
   # volume is already maxed at 1.0, so this is the real remaining lever.
   flutter_volume_controller: ^2.0.1
 
+  # Background content sync (RemoteContentService) — a plain HTTP GET
+  # against a hosted JSON file, no backend server needed.
+  http: ^1.2.2
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

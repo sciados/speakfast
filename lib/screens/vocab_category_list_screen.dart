@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../data/vocab_data.dart';
+import '../services/remote_content_service.dart';
+import '../utils/effective_vocab.dart';
 import '../widgets/category_grid_tile.dart';
 import '../widgets/favorites_action.dart';
 import '../widgets/main_nav_bar.dart';
@@ -19,16 +20,22 @@ class VocabCategoryListScreen extends StatelessWidget {
         title: const Text('Holiday Vocabulary'),
         actions: const [FavoritesAction(), SearchAction(), SettingsAction()],
       ),
-      body: ResponsiveCategoryGrid(
-        itemCount: vocabCategories.length,
-        itemBuilder: (context, index) {
-          final category = vocabCategories[index];
-          return CategoryGridTile(
-            emoji: category.emoji,
-            title: category.title,
-            onTap: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => VocabWordsScreen(category: category)),
+      body: AnimatedBuilder(
+        animation: RemoteContentService.instance,
+        builder: (context, _) {
+          final categories = effectiveVocabCategories();
+          return ResponsiveCategoryGrid(
+            itemCount: categories.length,
+            itemBuilder: (context, index) {
+              final category = categories[index];
+              return CategoryGridTile(
+                emoji: category.emoji,
+                title: category.title,
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => VocabWordsScreen(category: category)),
+                  );
+                },
               );
             },
           );

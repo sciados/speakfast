@@ -3,10 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../data/phrase_data.dart';
-import '../data/vocab_data.dart';
 import '../models/phrase.dart';
 import '../models/vocab_word.dart';
 import '../services/missed_search_service.dart';
+import '../services/remote_content_service.dart';
+import '../utils/effective_vocab.dart';
 import '../utils/phrase_search.dart';
 import '../widgets/phrase_card.dart';
 import '../widgets/vocab_word_card.dart';
@@ -40,11 +41,20 @@ class _SearchScreenState extends State<SearchScreen> {
   Timer? _missDebounce;
 
   @override
+  void initState() {
+    super.initState();
+    RemoteContentService.instance.addListener(_onRemoteContentChanged);
+  }
+
+  @override
   void dispose() {
+    RemoteContentService.instance.removeListener(_onRemoteContentChanged);
     _controller.dispose();
     _missDebounce?.cancel();
     super.dispose();
   }
+
+  void _onRemoteContentChanged() => setState(() {});
 
   bool _wordMatches(VocabWord word, String normalizedQuery) {
     return normalizeForSearch(word.english).contains(normalizedQuery) ||
@@ -57,7 +67,7 @@ class _SearchScreenState extends State<SearchScreen> {
         if (phraseMatchesQuery(phrase, normalizedQuery)) return true;
       }
     }
-    for (final category in vocabCategories) {
+    for (final category in effectiveVocabCategories()) {
       for (final word in category.words) {
         if (_wordMatches(word, normalizedQuery)) return true;
       }
@@ -95,7 +105,7 @@ class _SearchScreenState extends State<SearchScreen> {
           }
         }
       }
-      for (final category in vocabCategories) {
+      for (final category in effectiveVocabCategories()) {
         for (final word in category.words) {
           if (_wordMatches(word, query)) {
             matchingWords.add(_WordMatch(category.id, word));

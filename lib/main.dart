@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'screens/category_list_screen.dart';
 import 'services/favorites_service.dart';
 import 'services/missed_search_service.dart';
+import 'services/remote_content_service.dart';
 import 'services/settings_service.dart';
 
 void main() async {
@@ -10,7 +13,11 @@ void main() async {
   await SettingsService.instance.load();
   await FavoritesService.instance.load();
   await MissedSearchService.instance.load();
+  await RemoteContentService.instance.load();
   runApp(const SpeakFastApp());
+  // Fire-and-forget: never blocks startup, fails silently if offline. The
+  // app is fully usable on cached/bundled content either way.
+  unawaited(RemoteContentService.instance.sync());
 }
 
 class SpeakFastApp extends StatelessWidget {

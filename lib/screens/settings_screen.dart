@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_volume_controller/flutter_volume_controller.dart';
 
 import '../services/missed_search_service.dart';
+import '../services/remote_content_service.dart';
 import '../services/settings_service.dart';
 import '../services/tts_service.dart';
 import 'missed_searches_screen.dart';
@@ -48,6 +49,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (rate <= 0.45) return 'Normal';
     if (rate <= 0.55) return 'Fast';
     return 'Very fast';
+  }
+
+  String _formatRelative(DateTime date) {
+    final diff = DateTime.now().difference(date);
+    if (diff.inMinutes < 1) return 'just now';
+    if (diff.inHours < 1) return '${diff.inMinutes}m ago';
+    if (diff.inDays < 1) return '${diff.inHours}h ago';
+    if (diff.inDays < 7) return '${diff.inDays}d ago';
+    return '${date.day}/${date.month}/${date.year}';
   }
 
   @override
@@ -147,6 +157,44 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const Divider(height: 40),
           Text('Content', style: theme.textTheme.titleMedium),
           const SizedBox(height: 8),
+          AnimatedBuilder(
+            animation: RemoteContentService.instance,
+            builder: (context, _) {
+              final service = RemoteContentService.instance;
+              final lastSynced = service.lastSyncedAt;
+              final subtitle = service.isSyncing
+                  ? 'Checking for new words…'
+                  : lastSynced == null
+                  ? 'Not checked yet'
+                  : 'Vocabulary v${service.version} · checked ${_formatRelative(lastSynced)}';
+              return ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.cloud_sync_outlined),
+                title: const Text('Vocabulary updates'),
+                subtitle: Text(subtitle),
+                trailing: service.isSyncing
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : IconButton(
+                        icon: const Icon(Icons.refresh),
+                        tooltip: 'Check for updates now',
+                        onPressed: () => RemoteContentService.instance.sync(),
+                      ),
+              );
+            },
+          ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              'New words are added by hand after real searches show what\'s missing — '
+              'this only ever adds to the built-in vocabulary, and everything still works '
+              'fully offline either way.',
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
+            ),
+          ),
           AnimatedBuilder(
             animation: MissedSearchService.instance,
             builder: (context, _) {

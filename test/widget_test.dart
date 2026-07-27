@@ -1,9 +1,13 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:speakfast/data/phrase_data.dart';
 import 'package:speakfast/main.dart';
+import 'package:speakfast/services/remote_content_service.dart';
+import 'package:speakfast/utils/effective_vocab.dart';
 
 void main() {
   test('Spanish "a el" contracts to "al" (mandatory Spanish grammar)', () {
@@ -256,5 +260,31 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('zzzznotaword'), findsOneWidget);
+  });
+
+  // Runs last deliberately — it seeds RemoteContentService's singleton
+  // state, which would otherwise leak into any test running after it.
+  test('effectiveVocabCategories merges remote additions without duplicating', () async {
+    SharedPreferences.setMockInitialValues({
+      'remote_vocab_version': 5,
+      'remote_vocab_data': jsonEncode([
+        {
+          'categoryId': 'transport',
+          'english': 'boarding pass',
+          'spanish': 'la tarjeta de embarque',
+          'emoji': '🎫',
+        },
+        {'categoryId': 'not_a_real_category', 'english': 'made up word', 'spanish': 'palabra inventada'},
+      ]),
+    });
+
+    await RemoteContentService.instance.load();
+    final merged = effectiveVocabCategories();
+
+    final transport = merged.firstWhere((c) => c.id == 'transport');
+    expect(transport.words.any((w) => w.english == 'boarding pass'), isTrue);
+
+    final newWords = merged.firstWhere((c) => c.id == 'new_words');
+    expect(newWords.words.single.english, 'made up word');
   });
 }

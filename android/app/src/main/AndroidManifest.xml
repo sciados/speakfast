@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- For the optional background content sync (RemoteContentService) —
+         everything else in the app works fully offline without this. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:label="speakfast"
         android:name="${applicationName}"
