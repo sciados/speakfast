@@ -58,6 +58,14 @@ final Map<String, List<BlankOption>> blankOptionLists = {
     BlankOption(english: 'the ferry', spanish: 'el ferry'),
     BlankOption(english: 'the plane', spanish: 'el avión'),
   ],
+  'lost_item': const [
+    BlankOption(english: 'passport', spanish: 'pasaporte'),
+    BlankOption(english: 'wallet', spanish: 'cartera'),
+    BlankOption(english: 'phone', spanish: 'teléfono'),
+    BlankOption(english: 'bag', spanish: 'bolso'),
+    BlankOption(english: 'key', spanish: 'llave'),
+    BlankOption(english: 'ticket', spanish: 'billete'),
+  ],
 };
 
 final List<PhraseCategory> phraseCategories = [
@@ -154,6 +162,26 @@ final List<PhraseCategory> phraseCategories = [
         spanish: '¿Dónde puedo encontrar {item}?',
         blanks: [PhraseBlank.choice(key: 'item', optionListId: 'request_item')],
       ),
+      const Phrase(
+        id: 'try_on',
+        english: 'Can I try this on?',
+        spanish: '¿Puedo probarme esto?',
+      ),
+      const Phrase(
+        id: 'bigger_size',
+        english: 'Do you have a bigger size?',
+        spanish: '¿Tiene una talla más grande?',
+      ),
+      const Phrase(
+        id: 'smaller_size',
+        english: 'Do you have a smaller size?',
+        spanish: '¿Tiene una talla más pequeña?',
+      ),
+      const Phrase(
+        id: 'receipt_please',
+        english: 'Can I have a receipt, please?',
+        spanish: '¿Me puede dar un recibo, por favor?',
+      ),
     ],
   ),
   PhraseCategory(
@@ -193,6 +221,36 @@ final List<PhraseCategory> phraseCategories = [
         spanish: 'Una mesa para dos, por favor',
       ),
       const Phrase(id: 'cheque_please', english: 'Cheque, please', spanish: 'La cuenta, por favor'),
+      const Phrase(
+        id: 'table_free',
+        english: 'Is this table free?',
+        spanish: '¿Está libre esta mesa?',
+      ),
+      const Phrase(
+        id: 'what_recommend',
+        english: 'What do you recommend?',
+        spanish: '¿Qué me recomienda?',
+      ),
+      const Phrase(
+        id: 'vegetarian_option',
+        english: 'Do you have a vegetarian option?',
+        spanish: '¿Tiene alguna opción vegetariana?',
+      ),
+      const Phrase(
+        id: 'sparkling_water',
+        english: 'Sparkling water, please',
+        spanish: 'Agua con gas, por favor',
+      ),
+      const Phrase(
+        id: 'still_water',
+        english: 'Still water, please',
+        spanish: 'Agua sin gas, por favor',
+      ),
+      const Phrase(
+        id: 'wifi_password_please',
+        english: 'The wifi password, please',
+        spanish: 'La contraseña del wifi, por favor',
+      ),
     ],
   ),
   PhraseCategory(
@@ -236,10 +294,122 @@ final List<PhraseCategory> phraseCategories = [
     phrases: const [
       Phrase(id: 'have_reservation', english: 'I have a reservation', spanish: 'Tengo una reserva'),
       Phrase(
+        id: 'check_in_please',
+        english: 'Can I check in, please?',
+        spanish: '¿Puedo registrarme, por favor?',
+      ),
+      Phrase(
+        id: 'rooms_available',
+        english: 'Do you have any rooms available?',
+        spanish: '¿Tiene habitaciones disponibles?',
+      ),
+      Phrase(
+        id: 'breakfast_included',
+        english: 'Is breakfast included?',
+        spanish: '¿El desayuno está incluido?',
+      ),
+      Phrase(
+        id: 'checkout_time',
+        english: 'What time is check-out?',
+        spanish: '¿A qué hora es la salida?',
+      ),
+      Phrase(
         id: 'order_taxi',
         english: 'Can you order me a taxi, please?',
         spanish: '¿Puede pedirme un taxi, por favor?',
       ),
+    ],
+  ),
+  PhraseCategory(
+    id: 'time_opening',
+    title: 'Time & Opening Hours',
+    emoji: '⏰',
+    phrases: const [
+      Phrase(
+        id: 'what_time_is_it',
+        english: 'What time is it, please?',
+        spanish: '¿Qué hora es, por favor?',
+      ),
+      Phrase(
+        id: 'what_time_open',
+        english: 'What time does it open?',
+        spanish: '¿A qué hora abre?',
+      ),
+      Phrase(
+        id: 'what_time_close',
+        english: 'What time does it close?',
+        spanish: '¿A qué hora cierra?',
+      ),
+      Phrase(
+        id: 'open_today',
+        english: 'Is it open today?',
+        spanish: '¿Está abierto hoy?',
+      ),
+    ],
+  ),
+  PhraseCategory(
+    id: 'emergencies',
+    title: 'Emergencies & Lost Items',
+    emoji: '🚨',
+    phrases: [
+      const Phrase(
+        id: 'lost_item',
+        english: "I've lost my {lost_item}.",
+        spanish: 'He perdido mi {lost_item}.',
+        blanks: [PhraseBlank.choice(key: 'lost_item', optionListId: 'lost_item')],
+      ),
+      const Phrase(
+        id: 'stolen_item',
+        english: 'My {lost_item} was stolen.',
+        spanish: 'Me robaron mi {lost_item}.',
+        blanks: [PhraseBlank.choice(key: 'lost_item', optionListId: 'lost_item')],
+      ),
+      const Phrase(
+        id: 'need_doctor',
+        english: 'I need a doctor.',
+        spanish: 'Necesito un médico.',
+      ),
+      const Phrase(
+        id: 'call_police',
+        english: 'Call the police, please.',
+        spanish: 'Llame a la policía, por favor.',
+      ),
+      const Phrase(
+        id: 'call_ambulance',
+        english: 'Call an ambulance, please.',
+        spanish: 'Llame a una ambulancia, por favor.',
+      ),
+      const Phrase(
+        id: 'this_is_emergency',
+        english: 'This is an emergency.',
+        spanish: 'Esto es una emergencia.',
+      ),
+    ],
+  ),
+  PhraseCategory(
+    id: 'small_talk',
+    title: 'Small Talk',
+    emoji: '💬',
+    phrases: const [
+      Phrase(
+        id: 'where_from',
+        english: 'Where are you from?',
+        spanish: '¿De dónde es usted?',
+      ),
+      Phrase(id: 'on_holiday', english: "I'm on holiday.", spanish: 'Estoy de vacaciones.'),
+      Phrase(id: 'nice_to_meet_you', english: 'Nice to meet you.', spanish: 'Mucho gusto.'),
+      Phrase(
+        id: 'have_good_day',
+        english: 'Have a good day!',
+        spanish: '¡Que tenga un buen día!',
+      ),
+      Phrase(id: 'see_you_later', english: 'See you later.', spanish: '¡Hasta luego!'),
+      Phrase(
+        id: 'hot_today',
+        english: "It's very hot today.",
+        spanish: 'Hace mucho calor hoy.',
+      ),
+      Phrase(id: 'its_raining', english: "It's raining.", spanish: 'Está lloviendo.'),
     ],
   ),
 ];

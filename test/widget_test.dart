@@ -8,7 +8,7 @@ void main() {
   Future<void> useTallSurface(WidgetTester tester) async {
     final originalSize = tester.view.physicalSize;
     final originalRatio = tester.view.devicePixelRatio;
-    tester.view.physicalSize = const Size(800, 3000);
+    tester.view.physicalSize = const Size(800, 4000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(() {
       tester.view.physicalSize = originalSize;
@@ -51,5 +51,36 @@ void main() {
 
     expect(find.text('coffee'), findsOneWidget);
     expect(find.text('el café'), findsOneWidget);
+  });
+
+  testWidgets('New situational phrase categories are present', (WidgetTester tester) async {
+    await useTallSurface(tester);
+    await tester.pumpWidget(const SpeakFastApp());
+
+    expect(find.text('Time & Opening Hours'), findsOneWidget);
+    expect(find.text('Emergencies & Lost Items'), findsOneWidget);
+    expect(find.text('Small Talk'), findsOneWidget);
+
+    await tester.tap(find.text('Small Talk'));
+    await tester.pumpAndSettle();
+
+    expect(find.text("I'm on holiday."), findsOneWidget);
+    expect(find.text('Estoy de vacaciones.'), findsOneWidget);
+  });
+
+  testWidgets('Numbers vocabulary category is present', (WidgetTester tester) async {
+    await useTallSurface(tester);
+    await tester.pumpWidget(const SpeakFastApp());
+
+    await tester.tap(find.text('Vocabulary'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Numbers'), findsOneWidget);
+
+    await tester.tap(find.text('Numbers'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('seven'), findsOneWidget);
+    expect(find.text('siete'), findsOneWidget);
   });
 }
