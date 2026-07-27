@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_volume_controller/flutter_volume_controller.dart';
 
+import '../services/missed_search_service.dart';
 import '../services/settings_service.dart';
 import '../services/tts_service.dart';
+import 'missed_searches_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -141,6 +143,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ],
             selected: {_settings.themeMode},
             onSelectionChanged: (selection) => _settings.setThemeMode(selection.first),
+          ),
+          const Divider(height: 40),
+          Text('Content', style: theme.textTheme.titleMedium),
+          const SizedBox(height: 8),
+          AnimatedBuilder(
+            animation: MissedSearchService.instance,
+            builder: (context, _) {
+              final count = MissedSearchService.instance.entries.length;
+              return ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.playlist_add_check_circle_outlined),
+                title: const Text('Missed searches'),
+                subtitle: Text(
+                  count == 0
+                      ? "Words you've searched for that aren't in the app yet"
+                      : '$count word${count == 1 ? '' : 's'} not found yet',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const MissedSearchesScreen()),
+                  );
+                },
+              );
+            },
           ),
           const Divider(height: 40),
           Text('About', style: theme.textTheme.titleMedium),

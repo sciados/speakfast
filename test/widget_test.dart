@@ -228,4 +228,33 @@ void main() {
 
     expect(find.text('Por favor'), findsOneWidget);
   });
+
+  testWidgets('Search miss is logged after typing settles, not auto-translated', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    await useTallSurface(tester);
+    await tester.pumpWidget(const SpeakFastApp());
+
+    await tester.tap(find.byTooltip('Search'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'zzzznotaword');
+    // Debounce is 800ms — advance past it, then let the persist Future settle.
+    await tester.pump(const Duration(milliseconds: 900));
+    await tester.pumpAndSettle();
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 word not found yet'), findsOneWidget);
+
+    await tester.tap(find.text('Missed searches'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('zzzznotaword'), findsOneWidget);
+  });
 }

@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../data/phrase_data.dart';
 import '../data/vocab_data.dart';
 import '../models/phrase.dart';
 import '../models/vocab_word.dart';
+import '../services/missed_search_service.dart';
 import '../utils/phrase_search.dart';
 import '../widgets/phrase_card.dart';
 import '../widgets/vocab_word_card.dart';
@@ -34,16 +37,47 @@ class SearchScreen extends StatefulWidget {
 class _SearchScreenState extends State<SearchScreen> {
   final TextEditingController _controller = TextEditingController();
   String _query = '';
+  Timer? _missDebounce;
 
   @override
   void dispose() {
     _controller.dispose();
+    _missDebounce?.cancel();
     super.dispose();
   }
 
   bool _wordMatches(VocabWord word, String normalizedQuery) {
     return normalizeForSearch(word.english).contains(normalizedQuery) ||
         normalizeForSearch(word.spanish).contains(normalizedQuery);
+  }
+
+  bool _hasAnyMatch(String normalizedQuery) {
+    for (final category in phraseCategories) {
+      for (final phrase in category.phrases) {
+        if (phraseMatchesQuery(phrase, normalizedQuery)) return true;
+      }
+    }
+    for (final category in vocabCategories) {
+      for (final word in category.words) {
+        if (_wordMatches(word, normalizedQuery)) return true;
+      }
+    }
+    return false;
+  }
+
+  void _onQueryChanged(String value) {
+    setState(() => _query = value);
+
+    // Only log once typing settles, and only re-check the query that's
+    // current when the timer fires — avoids logging "c", "co", "cof"...
+    // as separate misses while someone is still typing "coffee".
+    _missDebounce?.cancel();
+    _missDebounce = Timer(const Duration(milliseconds: 800), () {
+      final settled = normalizeForSearch(_query.trim());
+      if (settled.isNotEmpty && !_hasAnyMatch(settled)) {
+        MissedSearchService.instance.recordMiss(settled);
+      }
+    });
   }
 
   @override
@@ -106,7 +140,7 @@ class _SearchScreenState extends State<SearchScreen> {
             border: InputBorder.none,
           ),
           style: theme.textTheme.titleMedium,
-          onChanged: (value) => setState(() => _query = value),
+          onChanged: _onQueryChanged,
         ),
       ),
       body: body,
