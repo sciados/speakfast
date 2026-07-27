@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_volume_controller/flutter_volume_controller.dart';
 
 import '../services/settings_service.dart';
 import '../services/tts_service.dart';
@@ -13,15 +16,26 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   final SettingsService _settings = SettingsService.instance;
 
+  /// The device's actual system media volume (0.0-1.0) — separate from
+  /// TtsService's own volume, which is already fixed at its maximum.
+  double? _deviceVolume;
+  StreamSubscription<double>? _volumeSubscription;
+
   @override
   void initState() {
     super.initState();
     _settings.addListener(_onSettingsChanged);
+    // emitOnStart (default true) also gives us the initial reading, and
+    // this keeps the slider in sync if the user presses physical buttons.
+    _volumeSubscription = FlutterVolumeController.addListener((volume) {
+      if (mounted) setState(() => _deviceVolume = volume);
+    });
   }
 
   @override
   void dispose() {
     _settings.removeListener(_onSettingsChanged);
+    _volumeSubscription?.cancel();
     super.dispose();
   }
 
@@ -45,6 +59,36 @@ class _SettingsScreenState extends State<SettingsScreen> {
         children: [
           Text('Playback', style: theme.textTheme.titleMedium),
           const SizedBox(height: 8),
+          Row(
+            children: [
+              Icon(Icons.volume_up_rounded, size: 18, color: theme.colorScheme.outline),
+              const SizedBox(width: 6),
+              Text('Device volume', style: theme.textTheme.bodyMedium),
+              const Spacer(),
+              Text(
+                _deviceVolume == null ? '…' : '${(_deviceVolume! * 100).round()}%',
+                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
+              ),
+            ],
+          ),
+          Slider(
+            value: _deviceVolume ?? 0,
+            min: 0.0,
+            max: 1.0,
+            onChanged: _deviceVolume == null
+                ? null
+                : (value) {
+                    setState(() => _deviceVolume = value);
+                    FlutterVolumeController.setVolume(value);
+                  },
+          ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(
+              'This is your device\'s actual volume — the playback speed setting below is separate.',
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
+            ),
+          ),
           Text('Speech rate — ${_speechRateLabel(_settings.speechRate)}', style: theme.textTheme.bodyMedium),
           Slider(
             value: _settings.speechRate,
