@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/vocab_data.dart';
 import '../widgets/category_grid_tile.dart';
+import '../widgets/favorites_action.dart';
 import '../widgets/main_nav_bar.dart';
 import '../widgets/responsive_category_grid.dart';
 import '../widgets/search_action.dart';
@@ -16,7 +17,7 @@ class VocabCategoryListScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Holiday Vocabulary'),
-        actions: const [SearchAction(), SettingsAction()],
+        actions: const [FavoritesAction(), SearchAction(), SettingsAction()],
       ),
       body: ResponsiveCategoryGrid(
         itemCount: vocabCategories.length,

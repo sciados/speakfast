@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../models/vocab_word.dart';
+import '../services/favorites_service.dart';
 import '../services/tts_service.dart';
 
 class VocabWordCard extends StatelessWidget {
   final VocabWord word;
 
-  const VocabWordCard({super.key, required this.word});
+  /// Composite key ("{categoryId}:{word.english}") identifying this word
+  /// for [FavoritesService].
+  final String favoriteKey;
+
+  const VocabWordCard({super.key, required this.word, required this.favoriteKey});
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +52,18 @@ class VocabWordCard extends StatelessWidget {
                   tooltip: 'Listen',
                   color: theme.colorScheme.primary,
                   onPressed: () => TtsService.instance.speakSpanish(word.spanish),
+                ),
+                AnimatedBuilder(
+                  animation: FavoritesService.instance,
+                  builder: (context, _) {
+                    final isFavorite = FavoritesService.instance.isFavorite(favoriteKey);
+                    return IconButton(
+                      icon: Icon(isFavorite ? Icons.star_rounded : Icons.star_border_rounded),
+                      tooltip: isFavorite ? 'Remove from favorites' : 'Add to favorites',
+                      color: isFavorite ? Colors.amber[700] : theme.colorScheme.outline,
+                      onPressed: () => FavoritesService.instance.toggleFavorite(favoriteKey),
+                    );
+                  },
                 ),
               ],
             ),

@@ -4,8 +4,21 @@ import '../data/phrase_data.dart';
 import '../data/vocab_data.dart';
 import '../models/phrase.dart';
 import '../models/vocab_word.dart';
+import '../utils/phrase_search.dart';
 import '../widgets/phrase_card.dart';
 import '../widgets/vocab_word_card.dart';
+
+class _PhraseMatch {
+  final String categoryId;
+  final Phrase phrase;
+  const _PhraseMatch(this.categoryId, this.phrase);
+}
+
+class _WordMatch {
+  final String categoryId;
+  final VocabWord word;
+  const _WordMatch(this.categoryId, this.word);
+}
 
 /// Searches across every phrase and vocabulary word at once, matching
 /// English or Spanish text (accent-insensitive). Phrases with blanks are
@@ -28,61 +41,31 @@ class _SearchScreenState extends State<SearchScreen> {
     super.dispose();
   }
 
-  String _normalize(String input) {
-    final lower = input.toLowerCase();
-    const from = 'áéíóúüñ';
-    const to = 'aeiouun';
-    final buffer = StringBuffer();
-    for (final ch in lower.split('')) {
-      final idx = from.indexOf(ch);
-      buffer.write(idx >= 0 ? to[idx] : ch);
-    }
-    return buffer.toString();
-  }
-
-  Map<String, dynamic> _defaultSelections(Phrase phrase) {
-    final selections = <String, dynamic>{};
-    for (final blank in phrase.blanks) {
-      if (blank.type == BlankInputType.freeText) {
-        selections[blank.key] = '';
-        continue;
-      }
-      final options = blankOptionLists[blank.optionListId];
-      if (options != null && options.isNotEmpty) {
-        selections[blank.key] = options.first;
-      }
-    }
-    return selections;
-  }
-
-  bool _phraseMatches(Phrase phrase, String normalizedQuery) {
-    final selections = _defaultSelections(phrase);
-    final english = _normalize(phrase.render(selections, spanish: false));
-    final spanish = _normalize(phrase.render(selections, spanish: true));
-    return english.contains(normalizedQuery) || spanish.contains(normalizedQuery);
-  }
-
   bool _wordMatches(VocabWord word, String normalizedQuery) {
-    return _normalize(word.english).contains(normalizedQuery) ||
-        _normalize(word.spanish).contains(normalizedQuery);
+    return normalizeForSearch(word.english).contains(normalizedQuery) ||
+        normalizeForSearch(word.spanish).contains(normalizedQuery);
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final query = _normalize(_query.trim());
+    final query = normalizeForSearch(_query.trim());
 
-    final matchingPhrases = <Phrase>[];
-    final matchingWords = <VocabWord>[];
+    final matchingPhrases = <_PhraseMatch>[];
+    final matchingWords = <_WordMatch>[];
     if (query.isNotEmpty) {
       for (final category in phraseCategories) {
         for (final phrase in category.phrases) {
-          if (_phraseMatches(phrase, query)) matchingPhrases.add(phrase);
+          if (phraseMatchesQuery(phrase, query)) {
+            matchingPhrases.add(_PhraseMatch(category.id, phrase));
+          }
         }
       }
       for (final category in vocabCategories) {
         for (final word in category.words) {
-          if (_wordMatches(word, query)) matchingWords.add(word);
+          if (_wordMatches(word, query)) {
+            matchingWords.add(_WordMatch(category.id, word));
+          }
         }
       }
     }
@@ -98,11 +81,15 @@ class _SearchScreenState extends State<SearchScreen> {
         children: [
           if (matchingPhrases.isNotEmpty) ...[
             _SectionHeader(title: 'Phrases (${matchingPhrases.length})'),
-            ...matchingPhrases.map((phrase) => PhraseCard(phrase: phrase)),
+            ...matchingPhrases.map(
+              (m) => PhraseCard(phrase: m.phrase, favoriteKey: '${m.categoryId}:${m.phrase.id}'),
+            ),
           ],
           if (matchingWords.isNotEmpty) ...[
             _SectionHeader(title: 'Vocabulary (${matchingWords.length})'),
-            ...matchingWords.map((word) => VocabWordCard(word: word)),
+            ...matchingWords.map(
+              (m) => VocabWordCard(word: m.word, favoriteKey: '${m.categoryId}:${m.word.english}'),
+            ),
           ],
         ],
       );

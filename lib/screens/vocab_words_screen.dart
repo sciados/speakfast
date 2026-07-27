@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/vocab_word.dart';
+import '../utils/phrase_search.dart';
 import '../widgets/vocab_word_card.dart';
 
 class VocabWordsScreen extends StatefulWidget {
@@ -17,13 +18,14 @@ class _VocabWordsScreenState extends State<VocabWordsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final query = _query.trim().toLowerCase();
+    final query = normalizeForSearch(_query.trim());
     final words = query.isEmpty
         ? widget.category.words
         : widget.category.words
               .where(
                 (w) =>
-                    w.english.toLowerCase().contains(query) || w.spanish.toLowerCase().contains(query),
+                    normalizeForSearch(w.english).contains(query) ||
+                    normalizeForSearch(w.spanish).contains(query),
               )
               .toList();
 
@@ -49,7 +51,10 @@ class _VocabWordsScreenState extends State<VocabWordsScreen> {
                 : ListView.builder(
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     itemCount: words.length,
-                    itemBuilder: (context, index) => VocabWordCard(word: words[index]),
+                    itemBuilder: (context, index) => VocabWordCard(
+                      word: words[index],
+                      favoriteKey: '${widget.category.id}:${words[index].english}',
+                    ),
                   ),
           ),
         ],

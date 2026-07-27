@@ -73,14 +73,20 @@ final List<PhraseCategory> phraseCategories = [
     id: 'basics',
     title: 'Basics & Politeness',
     emoji: '🙏',
-    phrases: const [
-      Phrase(id: 'please', english: 'Please', spanish: 'Por favor'),
-      Phrase(id: 'thank_you', english: 'Thank you', spanish: 'Gracias'),
-      Phrase(
+    phrases: [
+      const Phrase(id: 'please', english: 'Please', spanish: 'Por favor'),
+      const Phrase(id: 'thank_you', english: 'Thank you', spanish: 'Gracias'),
+      const Phrase(
         id: 'excuse_me',
         english: 'Excuse me',
         spanish: 'Perdone',
         note: 'Use "Disculpe" if asking to get past someone.',
+      ),
+      const Phrase(
+        id: 'can_i_have',
+        english: 'Can I have {item}, please?',
+        spanish: '¿Me puede dar {item}, por favor?',
+        blanks: [PhraseBlank.choice(key: 'item', optionListId: 'request_item')],
       ),
     ],
   ),
@@ -129,16 +135,10 @@ final List<PhraseCategory> phraseCategories = [
     ],
   ),
   PhraseCategory(
-    id: 'asking_for_things',
-    title: 'Asking For Things',
-    emoji: '🙌',
+    id: 'shopping',
+    title: 'Shopping',
+    emoji: '🛍️',
     phrases: [
-      const Phrase(
-        id: 'can_i_have',
-        english: 'Can I have {item}, please?',
-        spanish: '¿Me puede dar {item}, por favor?',
-        blanks: [PhraseBlank.choice(key: 'item', optionListId: 'request_item')],
-      ),
       const Phrase(
         id: 'how_much_cost',
         english: 'How much does {item} cost?',
@@ -154,12 +154,6 @@ final List<PhraseCategory> phraseCategories = [
         id: 'do_you_have',
         english: 'Do you have {item}?',
         spanish: '¿Tiene {item}?',
-        blanks: [PhraseBlank.choice(key: 'item', optionListId: 'request_item')],
-      ),
-      const Phrase(
-        id: 'where_find',
-        english: 'Where can I find {item}?',
-        spanish: '¿Dónde puedo encontrar {item}?',
         blanks: [PhraseBlank.choice(key: 'item', optionListId: 'request_item')],
       ),
       const Phrase(
@@ -200,6 +194,12 @@ final List<PhraseCategory> phraseCategories = [
         english: 'Where is {place}, please?',
         spanish: '¿Dónde está {place}, por favor?',
         blanks: [PhraseBlank.choice(key: 'place', optionListId: 'place')],
+      ),
+      const Phrase(
+        id: 'where_find',
+        english: 'Where can I find {item}?',
+        spanish: '¿Dónde puedo encontrar {item}?',
+        blanks: [PhraseBlank.choice(key: 'item', optionListId: 'request_item')],
       ),
     ],
   ),

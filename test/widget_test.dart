@@ -124,10 +124,16 @@ void main() {
     await tester.tap(find.text('Basics & Politeness'));
     await tester.pumpAndSettle();
 
-    // "Thank you"/"Gracias" and "Excuse me"/"Perdone" are single Spanish
-    // words, so only "Please"/"Por favor" (two words) shows the button.
-    expect(find.text('Practice step by step'), findsOneWidget);
-    await tester.tap(find.text('Practice step by step'));
+    // Basics has more than one multi-word phrase now, so scope to the
+    // "Please"/"Por favor" card specifically rather than assuming it's
+    // the only "Practice step by step" button on screen.
+    final pleaseCard = find.ancestor(of: find.text('Por favor'), matching: find.byType(Card));
+    final practiceButton = find.descendant(
+      of: pleaseCard,
+      matching: find.text('Practice step by step'),
+    );
+    expect(practiceButton, findsOneWidget);
+    await tester.tap(practiceButton);
     await tester.pumpAndSettle();
 
     expect(find.text('Step 1 of 2 — say this, then tap Next'), findsOneWidget);
@@ -169,5 +175,44 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('No matches found'), findsOneWidget);
+  });
+
+  testWidgets('Shopping category exists with shop-specific phrases', (WidgetTester tester) async {
+    await useTallSurface(tester);
+    await tester.pumpWidget(const SpeakFastApp());
+
+    expect(find.text('Shopping'), findsOneWidget);
+    await tester.tap(find.text('Shopping'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Do you have a bigger size?'), findsOneWidget);
+    expect(find.text('¿Tiene una talla más grande?'), findsOneWidget);
+  });
+
+  testWidgets('Starring a phrase surfaces it in Favorites', (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await useTallSurface(tester);
+    await tester.pumpWidget(const SpeakFastApp());
+
+    await tester.tap(find.byTooltip('Favorites'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('No favorites yet'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Basics & Politeness'));
+    await tester.pumpAndSettle();
+
+    final pleaseCard = find.ancestor(of: find.text('Por favor'), matching: find.byType(Card));
+    final starButton = find.descendant(of: pleaseCard, matching: find.byTooltip('Add to favorites'));
+    await tester.tap(starButton);
+    await tester.pumpAndSettle();
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Favorites'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Por favor'), findsOneWidget);
   });
 }

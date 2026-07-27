@@ -2,13 +2,19 @@ import 'package:flutter/material.dart';
 
 import '../data/phrase_data.dart';
 import '../models/phrase.dart';
+import '../services/favorites_service.dart';
 import '../services/tts_service.dart';
 import 'phrase_practice_breakdown.dart';
 
 class PhraseCard extends StatefulWidget {
   final Phrase phrase;
 
-  const PhraseCard({super.key, required this.phrase});
+  /// Composite key ("{categoryId}:{phrase.id}") identifying this phrase for
+  /// [FavoritesService]. Callers build this since a bare [Phrase] doesn't
+  /// know which category it came from.
+  final String favoriteKey;
+
+  const PhraseCard({super.key, required this.phrase, required this.favoriteKey});
 
   @override
   State<PhraseCard> createState() => _PhraseCardState();
@@ -78,6 +84,18 @@ class _PhraseCardState extends State<PhraseCard> {
                   tooltip: 'Listen',
                   color: theme.colorScheme.primary,
                   onPressed: () => TtsService.instance.speakSpanish(spanishText),
+                ),
+                AnimatedBuilder(
+                  animation: FavoritesService.instance,
+                  builder: (context, _) {
+                    final isFavorite = FavoritesService.instance.isFavorite(widget.favoriteKey);
+                    return IconButton(
+                      icon: Icon(isFavorite ? Icons.star_rounded : Icons.star_border_rounded),
+                      tooltip: isFavorite ? 'Remove from favorites' : 'Add to favorites',
+                      color: isFavorite ? Colors.amber[700] : theme.colorScheme.outline,
+                      onPressed: () => FavoritesService.instance.toggleFavorite(widget.favoriteKey),
+                    );
+                  },
                 ),
               ],
             ),
