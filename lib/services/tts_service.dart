@@ -1,7 +1,5 @@
-import 'dart:io' show Platform;
-
 import 'package:android_intent_plus/android_intent.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter_tts/flutter_tts.dart';
 
 import 'settings_service.dart';
@@ -52,7 +50,7 @@ class TtsService {
   }
 
   /// Whether [openSystemTtsSettings] can do anything on this platform.
-  bool get canOpenSystemTtsSettings => !kIsWeb && Platform.isAndroid;
+  bool get canOpenSystemTtsSettings => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
   /// Deep-links into Android's system Text-to-Speech settings, where the
   /// user can install the missing voice pack in a couple of taps instead
