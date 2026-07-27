@@ -7,7 +7,11 @@ class BlankOption {
   final String english;
   final String spanish;
 
-  const BlankOption({required this.english, required this.spanish});
+  /// Picture-superiority-effect aid shown on the choice chip — closest
+  /// visual analog when no exact emoji exists.
+  final String? emoji;
+
+  const BlankOption({required this.english, required this.spanish, this.emoji});
 }
 
 enum BlankInputType { choice, freeText, choiceOrFreeText }

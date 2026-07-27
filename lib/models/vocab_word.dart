@@ -5,7 +5,12 @@ class VocabWord {
   final String spanish;
   final String? note;
 
-  const VocabWord({required this.english, required this.spanish, this.note});
+  /// Picture-superiority-effect aid — the closest visual analog when no
+  /// exact emoji exists. Null for genuinely abstract words (and, but,
+  /// understand) where a forced icon would mislead rather than help.
+  final String? emoji;
+
+  const VocabWord({required this.english, required this.spanish, this.note, this.emoji});
 }
 
 class VocabCategory {

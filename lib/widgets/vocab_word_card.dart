@@ -26,6 +26,12 @@ class VocabWordCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (word.emoji != null) ...[
+                  Padding(
+                    padding: const EdgeInsets.only(right: 10, top: 2),
+                    child: Text(word.emoji!, style: const TextStyle(fontSize: 32)),
+                  ),
+                ],
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

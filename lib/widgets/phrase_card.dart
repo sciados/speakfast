@@ -170,8 +170,9 @@ class _PhraseCardState extends State<PhraseCard> {
       runSpacing: 6,
       children: options.map((option) {
         final selected = identical(_selections[blank.key], option);
+        final label = option.emoji != null ? '${option.emoji} ${option.english}' : option.english;
         return ChoiceChip(
-          label: Text(option.english),
+          label: Text(label),
           selected: selected,
           onSelected: (_) => setState(() => _selections[blank.key] = option),
         );
