@@ -76,7 +76,22 @@ class Phrase {
       }
       result = result.replaceAll('{${blank.key}}', value);
     }
+    if (spanish) {
+      result = _applySpanishContractions(result);
+    }
     return result;
+  }
+
+  /// "a el" and "de el" are never valid standalone Spanish — they always
+  /// contract to "al"/"del". Blank options embed their own article (e.g.
+  /// "el aeropuerto") so a template like "voy a {place}" can produce
+  /// "voy a el aeropuerto" when a masculine place is picked; this fixes
+  /// that for every template/option combination, current and future,
+  /// without needing per-item special-casing.
+  static String _applySpanishContractions(String text) {
+    return text
+        .replaceAll(RegExp(r'\ba el\b'), 'al')
+        .replaceAll(RegExp(r'\bde el\b'), 'del');
   }
 }
 

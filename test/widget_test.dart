@@ -2,9 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:speakfast/data/phrase_data.dart';
 import 'package:speakfast/main.dart';
 
 void main() {
+  test('Spanish "a el" contracts to "al" (mandatory Spanish grammar)', () {
+    final directions = phraseCategories.firstWhere((c) => c.id == 'directions');
+    final howGetTo = directions.phrases.firstWhere((p) => p.id == 'how_get_to');
+    final airport = blankOptionLists['place']!.firstWhere((o) => o.english == 'the airport');
+
+    final spanish = howGetTo.render({'place': airport}, spanish: true);
+
+    expect(spanish, '¿Cómo llego al aeropuerto, por favor?');
+    expect(spanish, isNot(contains('a el ')));
+  });
+
+
   Future<void> useTallSurface(WidgetTester tester) async {
     final originalSize = tester.view.physicalSize;
     final originalRatio = tester.view.devicePixelRatio;

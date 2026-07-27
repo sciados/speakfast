@@ -26,6 +26,47 @@ final Map<String, List<BlankOption>> blankOptionLists = {
     BlankOption(english: 'a taxi', spanish: 'un taxi'),
     BlankOption(english: 'the bill', spanish: 'la cuenta'),
   ],
+  // "Do you have ___?" (availability/stock check) reads oddly for things
+  // you'd order rather than check for — "Do you have a coffee?" sounds
+  // like asking if you've had one, not ordering. Kept to items you'd
+  // genuinely ask a business to check they have.
+  'availability_item': const [
+    BlankOption(english: 'the wifi password', spanish: 'la contraseña del wifi'),
+    BlankOption(english: 'a room', spanish: 'una habitación'),
+    BlankOption(english: 'a towel', spanish: 'una toalla'),
+    BlankOption(english: 'an umbrella', spanish: 'un paraguas'),
+    BlankOption(english: 'a charger', spanish: 'un cargador'),
+    BlankOption(english: 'sun cream', spanish: 'crema solar'),
+    BlankOption(english: 'a map', spanish: 'un mapa'),
+  ],
+  // "How much does ___ cost?" — dropped the wifi password (not sold) and
+  // the bill (it IS the cost, asking its own cost is circular).
+  'priced_item': const [
+    BlankOption(english: 'a coffee', spanish: 'un café'),
+    BlankOption(english: 'water', spanish: 'agua'),
+    BlankOption(english: 'a beer', spanish: 'una cerveza'),
+    BlankOption(english: 'a room', spanish: 'una habitación'),
+    BlankOption(english: 'a towel', spanish: 'una toalla'),
+    BlankOption(english: 'an umbrella', spanish: 'un paraguas'),
+    BlankOption(english: 'a charger', spanish: 'un cargador'),
+    BlankOption(english: 'sun cream', spanish: 'crema solar'),
+    BlankOption(english: 'a map', spanish: 'un mapa'),
+    BlankOption(english: 'a taxi', spanish: 'un taxi'),
+  ],
+  // "Where can I find ___?" — dropped the wifi password (you ask FOR it,
+  // don't "find" it), a room (you book one, don't "find" it) and the bill
+  // (it's brought to you, not located).
+  'findable_item': const [
+    BlankOption(english: 'a coffee', spanish: 'un café'),
+    BlankOption(english: 'water', spanish: 'agua'),
+    BlankOption(english: 'a beer', spanish: 'una cerveza'),
+    BlankOption(english: 'a towel', spanish: 'una toalla'),
+    BlankOption(english: 'an umbrella', spanish: 'un paraguas'),
+    BlankOption(english: 'a charger', spanish: 'un cargador'),
+    BlankOption(english: 'sun cream', spanish: 'crema solar'),
+    BlankOption(english: 'a map', spanish: 'un mapa'),
+    BlankOption(english: 'a taxi', spanish: 'un taxi'),
+  ],
   'place': const [
     BlankOption(english: 'the airport', spanish: 'el aeropuerto'),
     BlankOption(english: 'the train station', spanish: 'la estación de tren'),
@@ -143,7 +184,7 @@ final List<PhraseCategory> phraseCategories = [
         id: 'how_much_cost',
         english: 'How much does {item} cost?',
         spanish: '¿Cuánto cuesta {item}?',
-        blanks: [PhraseBlank.choice(key: 'item', optionListId: 'request_item')],
+        blanks: [PhraseBlank.choice(key: 'item', optionListId: 'priced_item')],
       ),
       const Phrase(
         id: 'pay_card_cash',
@@ -154,7 +195,7 @@ final List<PhraseCategory> phraseCategories = [
         id: 'do_you_have',
         english: 'Do you have {item}?',
         spanish: '¿Tiene {item}?',
-        blanks: [PhraseBlank.choice(key: 'item', optionListId: 'request_item')],
+        blanks: [PhraseBlank.choice(key: 'item', optionListId: 'availability_item')],
       ),
       const Phrase(
         id: 'try_on',
@@ -199,7 +240,7 @@ final List<PhraseCategory> phraseCategories = [
         id: 'where_find',
         english: 'Where can I find {item}?',
         spanish: '¿Dónde puedo encontrar {item}?',
-        blanks: [PhraseBlank.choice(key: 'item', optionListId: 'request_item')],
+        blanks: [PhraseBlank.choice(key: 'item', optionListId: 'findable_item')],
       ),
     ],
   ),
