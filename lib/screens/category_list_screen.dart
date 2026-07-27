@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/phrase_data.dart';
+import '../widgets/main_nav_bar.dart';
 import 'category_screen.dart';
 
 class CategoryListScreen extends StatelessWidget {
@@ -33,6 +34,7 @@ class CategoryListScreen extends StatelessWidget {
           );
         },
       ),
+      bottomNavigationBar: const MainNavBar(currentIndex: 0),
     );
   }
 }
