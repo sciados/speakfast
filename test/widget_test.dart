@@ -7,9 +7,39 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speakfast/data/phrase_data.dart';
 import 'package:speakfast/main.dart';
 import 'package:speakfast/services/remote_content_service.dart';
+import 'package:speakfast/services/settings_service.dart';
 import 'package:speakfast/utils/effective_vocab.dart';
 
 void main() {
+  // Deliberately first: SettingsService.instance is a singleton, so
+  // completing onboarding here carries forward for every later test in
+  // this file — letting them all pump SpeakFastApp and land straight on
+  // the main app, same as they did before onboarding existed.
+  testWidgets('First launch shows Welcome screen; Get Started completes onboarding', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 4000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    await tester.pumpWidget(const SpeakFastApp());
+    // Single frame only — the sync-status spinner is an indeterminate
+    // CircularProgressIndicator, which never "settles" on its own.
+    await tester.pump();
+
+    expect(find.text('Welcome to SpeakFast'), findsOneWidget);
+    expect(find.text('SpeakFast — Spanish for Travel'), findsNothing);
+
+    await tester.tap(find.text('Get Started'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('SpeakFast — Spanish for Travel'), findsOneWidget);
+    expect(SettingsService.instance.hasCompletedOnboarding, isTrue);
+  });
+
   test('Spanish "a el" contracts to "al" (mandatory Spanish grammar)', () {
     final directions = phraseCategories.firstWhere((c) => c.id == 'directions');
     final howGetTo = directions.phrases.firstWhere((p) => p.id == 'how_get_to');

@@ -24,8 +24,13 @@ class RemoteContentService extends ChangeNotifier {
   static const _prefsDataKey = 'remote_vocab_data';
   static const _prefsLastSyncKey = 'remote_vocab_last_sync';
 
-  static const String remoteUrl =
-      'https://raw.githubusercontent.com/sciados/speakfast/main/content/vocab_updates.json';
+  /// Only Spanish has real content today. One file per language keeps
+  /// downloads small and sync simple — a device only ever checks the file
+  /// for its own target language, never fetches languages it doesn't use.
+  static const String defaultLanguageCode = 'es';
+
+  static String remoteUrlFor(String languageCode) =>
+      'https://raw.githubusercontent.com/sciados/speakfast/main/content/vocab_updates_$languageCode.json';
 
   int _version = 0;
   Map<String, List<VocabWord>> _additionsByCategory = {};
@@ -56,17 +61,18 @@ class RemoteContentService extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Checks the hosted JSON for a newer version and merges it in if found.
-  /// Safe to call anytime (app start, manual "check now", etc.) — every
-  /// failure mode (offline, timeout, bad JSON, server error) is swallowed
-  /// so this can never break the app, only silently do nothing.
-  Future<void> sync() async {
+  /// Checks the hosted JSON for [languageCode] for a newer version and
+  /// merges it in if found. Safe to call anytime (app start, manual "check
+  /// now", etc.) — every failure mode (offline, timeout, bad JSON, server
+  /// error) is swallowed so this can never break the app, only silently do
+  /// nothing.
+  Future<void> sync({String languageCode = defaultLanguageCode}) async {
     if (_syncing) return;
     _syncing = true;
     notifyListeners();
     try {
       final response = await http
-          .get(Uri.parse(remoteUrl))
+          .get(Uri.parse(remoteUrlFor(languageCode)))
           .timeout(const Duration(seconds: 6));
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;

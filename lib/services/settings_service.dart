@@ -20,17 +20,20 @@ class SettingsService extends ChangeNotifier {
   static const _speechRateKey = 'speech_rate';
   static const _accentKey = 'spanish_accent';
   static const _themeModeKey = 'theme_mode';
+  static const _onboardingCompleteKey = 'onboarding_complete';
 
   static const double defaultSpeechRate = 0.42;
 
   double _speechRate = defaultSpeechRate;
   SpanishAccent _accent = SpanishAccent.spain;
   ThemeMode _themeMode = ThemeMode.system;
+  bool _hasCompletedOnboarding = false;
   bool _loaded = false;
 
   double get speechRate => _speechRate;
   SpanishAccent get accent => _accent;
   ThemeMode get themeMode => _themeMode;
+  bool get hasCompletedOnboarding => _hasCompletedOnboarding;
 
   Future<void> load() async {
     if (_loaded) return;
@@ -44,8 +47,16 @@ class SettingsService extends ChangeNotifier {
     _themeMode = (themeIndex != null && themeIndex < ThemeMode.values.length)
         ? ThemeMode.values[themeIndex]
         : ThemeMode.system;
+    _hasCompletedOnboarding = prefs.getBool(_onboardingCompleteKey) ?? false;
     _loaded = true;
     notifyListeners();
+  }
+
+  Future<void> setOnboardingComplete() async {
+    _hasCompletedOnboarding = true;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_onboardingCompleteKey, true);
   }
 
   Future<void> setSpeechRate(double rate) async {

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'screens/category_list_screen.dart';
+import 'screens/welcome_screen.dart';
 import 'services/favorites_service.dart';
 import 'services/missed_search_service.dart';
 import 'services/remote_content_service.dart';
@@ -42,7 +43,9 @@ class SpeakFastApp extends StatelessWidget {
             useMaterial3: true,
           ),
           themeMode: SettingsService.instance.themeMode,
-          home: const CategoryListScreen(),
+          home: SettingsService.instance.hasCompletedOnboarding
+              ? const CategoryListScreen()
+              : const WelcomeScreen(),
         );
       },
     );
