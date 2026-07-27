@@ -81,6 +81,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               label: const Text('Test voice'),
             ),
           ),
+          _VoiceAvailabilityNotice(accent: _settings.accent),
           const Divider(height: 40),
           Text('Appearance', style: theme.textTheme.titleMedium),
           const SizedBox(height: 8),
@@ -107,6 +108,63 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Warns when the device's TTS engine doesn't have voice data installed for
+/// the selected accent — the usual cause of Spanish being read aloud in a
+/// fallback (often English) voice instead of failing loudly.
+class _VoiceAvailabilityNotice extends StatelessWidget {
+  final SpanishAccent accent;
+
+  const _VoiceAvailabilityNotice({required this.accent});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return FutureBuilder<bool>(
+      key: ValueKey(accent),
+      future: TtsService.instance.isAccentVoiceAvailable(),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData || snapshot.data == true) return const SizedBox.shrink();
+
+        return Container(
+          margin: const EdgeInsets.only(top: 10),
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.errorContainer,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.warning_amber_rounded, color: theme.colorScheme.onErrorContainer),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'No ${accent.label} Spanish voice is installed on this device — audio may '
+                      'fall back to a different voice mispronouncing Spanish.',
+                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onErrorContainer),
+                    ),
+                  ),
+                ],
+              ),
+              if (TtsService.instance.canOpenSystemTtsSettings) ...[
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  onPressed: () => TtsService.instance.openSystemTtsSettings(),
+                  icon: const Icon(Icons.settings_voice_outlined),
+                  label: const Text('Open voice settings'),
+                ),
+              ],
+            ],
+          ),
+        );
+      },
     );
   }
 }

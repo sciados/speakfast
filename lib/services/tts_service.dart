@@ -1,3 +1,7 @@
+import 'dart:io' show Platform;
+
+import 'package:android_intent_plus/android_intent.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_tts/flutter_tts.dart';
 
 import 'settings_service.dart';
@@ -29,4 +33,33 @@ class TtsService {
   }
 
   Future<void> stop() => _tts.stop();
+
+  /// Whether the device's TTS engine actually has voice data installed for
+  /// the currently selected [SpanishAccent]. If this is false, the engine
+  /// will silently fall back to a different (often English) voice instead
+  /// of failing loudly — which is exactly the "male, English-accented
+  /// Spanish" symptom this exists to catch. Fails open (returns true) on
+  /// any platform-channel error, since that only happens outside a real
+  /// device (e.g. widget tests) and a false warning would be worse than none.
+  Future<bool> isAccentVoiceAvailable() async {
+    try {
+      final locale = SettingsService.instance.accent.ttsLocale;
+      final result = await _tts.isLanguageAvailable(locale);
+      return result == true;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  /// Whether [openSystemTtsSettings] can do anything on this platform.
+  bool get canOpenSystemTtsSettings => !kIsWeb && Platform.isAndroid;
+
+  /// Deep-links into Android's system Text-to-Speech settings, where the
+  /// user can install the missing voice pack in a couple of taps instead
+  /// of hunting through Settings menus. No-op off Android.
+  Future<void> openSystemTtsSettings() async {
+    if (!canOpenSystemTtsSettings) return;
+    const intent = AndroidIntent(action: 'android.settings.TTS_SETTINGS');
+    await intent.launch();
+  }
 }

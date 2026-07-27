@@ -41,6 +41,10 @@ dependencies:
   # Persisting user settings (speech rate, accent, theme) between launches.
   shared_preferences: ^2.3.2
 
+  # Deep-link into Android's system Text-to-Speech settings so a missing
+  # Spanish voice pack can be fixed in one tap instead of hunting for it.
+  android_intent_plus: ^5.2.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
