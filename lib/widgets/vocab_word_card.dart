@@ -24,12 +24,12 @@ class VocabWordCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 if (word.emoji != null) ...[
                   Padding(
-                    padding: const EdgeInsets.only(right: 10, top: 2),
-                    child: Text(word.emoji!, style: const TextStyle(fontSize: 32)),
+                    padding: const EdgeInsets.only(right: 12),
+                    child: Text(word.emoji!, style: const TextStyle(fontSize: 64)),
                   ),
                 ],
                 Expanded(

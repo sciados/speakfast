@@ -22,7 +22,7 @@ class CategoryGridTile extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(emoji, style: const TextStyle(fontSize: 30)),
+              Text(emoji, style: const TextStyle(fontSize: 60)),
               const SizedBox(height: 6),
               Text(
                 title,

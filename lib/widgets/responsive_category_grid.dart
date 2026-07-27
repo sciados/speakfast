@@ -25,7 +25,9 @@ class ResponsiveCategoryGrid extends StatelessWidget {
             crossAxisCount: columns,
             mainAxisSpacing: 8,
             crossAxisSpacing: 8,
-            childAspectRatio: 0.85,
+            // Taller than before (was 0.85) to give the larger emoji room
+            // above the two-line title without clipping.
+            childAspectRatio: 0.68,
           ),
           itemCount: itemCount,
           itemBuilder: itemBuilder,
